@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<title>Plant Seller Game</title>
+	<link href="https://fonts.googleapis.com/css?family=Press+Start+2P" rel="stylesheet">
+	<link href="../css/myCss.css" rel="stylesheet">
+	<script src="../script/script.js"></script>
+	<style>
+	</style>
+</head>
+<body>
+<div id="gridContainer"></div>
+<h1>Plant Seller<br>Game!</h1>
+
+<script>
+"use strict";
+
+const cellWidth = 32; 
+const cellSpacing = 0;
+const container = document.querySelector("#gridContainer");
+const cells = []; // the HTML elements - our "view"
+
+const worldTile = Object.freeze({
+  UNBOUGHT: 0,
+  PLAIN: 1,
+  SEEDS: 2,
+  SPROUTS: 3,
+  HARVESTABLE: 4
+});
+
+const tileClass = Object.freeze({
+  [worldTile.UNBOUGHT]: "buyable",
+  [worldTile.PLAIN]: "ground",
+  [worldTile.SEEDS]: "seeds",
+  [worldTile.SPROUTS]: "sprouts",
+  [worldTile.HARVESTABLE]: "harvestable"
+});
+
+let currentLevelNumber = 1;
+let currentGameWorld = undefined;  
+let currentGameObjects = undefined;
+
+window.onload = ()=>{
+	currentGameWorld = gameworld["world" + currentLevelNumber];
+	let numCols = currentGameWorld[0].length;
+	let numRows = currentGameWorld.length;
+	createGridElements(numRows,numCols);
+	drawGrid(currentGameWorld);
+	setupEvents();
+}
+
+function createGridElements(numRows,numCols){
+	const span = document.createElement('span');
+	span.className = 'cell';
+	for (let row=0;row<numRows;row++){
+	cells.push([]);
+		for (let col=0;col<numCols;col++){
+			let cell = span.cloneNode();
+			cell.style.left = `${col * (cellWidth+cellSpacing)}px`;
+			cell.style.top = `${row * (cellWidth+cellSpacing)}px`;
+			container.appendChild(cell);
+			cells[row][col] = cell;
+		}
+	}
+}
+
+function drawGrid(array) {
+  const numCols = array[0].length;
+  const numRows = array.length;
+
+  for (let row = 0; row < numRows; row++) {
+    for (let col = 0; col < numCols; col++) {
+      const tile = array[row][col];
+      const element = cells[row][col];
+      const className = tileClass[tile];
+      element.className = "cell";
+      if (className) {
+        element.classList.add(className);
+      }
+    }
+  }
+}
+
+function setupEvents(){
+	window.onmouseup = (e) => {
+		e.preventDefault();
+		gridClicked(e);
+	};
+	
+	window.onkeydown = (e)=>{
+		//console.log("keydown=" + e.keyCode);
+
+		// checking for other keys - ex. 'p' and 'P' for pausing
+		var char = String.fromCharCode(e.keyCode);
+		if (char == "p" || char == "P"){
+		
+		}
+	};
+}
+
+function gridClicked(e){
+	let rect = container.getBoundingClientRect();
+	let mouseX = e.clientX - rect.x;
+	let mouseY = e.clientY - rect.y;
+	let columnWidth = cellWidth+cellSpacing;
+	let col = Math.floor(mouseX/columnWidth);
+	let row = Math.floor(mouseY/columnWidth);
+    if (row < 0 || row >= currentGameWorld.length || col < 0 || col >= currentGameWorld[0].length) {
+        return;
+    }
+    currentGameWorld[row][col]++;
+    if (currentGameWorld[row][col] >= 5) {
+        currentGameWorld[row][col] = 0;
+    }
+    drawGrid(currentGameWorld);
+    console.log(`${col},${row}`);
+}
+
+</script>
+
+</body>
+</html>
